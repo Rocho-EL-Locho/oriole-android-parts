@@ -85,8 +85,10 @@ class Packaging(unittest.TestCase):
 
 class Gn1(unittest.TestCase):
     def test_calibrate(self):
-        with open(os.path.join(HERE, 'data', 's5kgn1-blocks.yaml')) as f:
-            text = f.read()
+        af = dict.fromkeys(['range', 'macro_logical', 'infinity_logical', 'hyperfocal_logical', 'flat_curve_ratio',
+                            'macro_distance', 'search_min', 'search_max', 'start', 'centre', 'coarse_from',
+                            'coarse_step', 'fine_step'], 1)
+        text = '\n'.join(gn1.blocks(af)) + '\n'
         out = gn1.calibrate(text, 400, 3400, [100.0] * 48, [-1.5] * 48)
         self.assertIn('      infinity: 400\n      macro: 3400\n', out)
         self.assertIn('        dccOffset: [ -1.5,', out)

@@ -147,7 +147,9 @@ Entry kinds (details in `oriole_android_parts/build.py`):
     scheme and reduced to its weights (`oriole_android_parts/hdrnet.py`)
   - `tuning`: the libcamera tuning files `imx355.yaml`, `imx386.yaml`, `s5kgn1.yaml` are generated from the camera
     HAL's protobuf tuning (schemas cut from the HAL libraries, colour tables from `libg3a.so`, the
-    `slider_*.binarypb` tuning; `oriole_android_parts/tuning/`)
+    `slider_*.binarypb` tuning; `oriole_android_parts/tuning/`). For the main camera the autofocus parameters come
+    from the gAF and actuator tables in `libg3a.so` and the noise table from the HQDNS tuning; the remaining
+    constant blocks are in `data/s5kgn1-blocks.yaml`
 - `link`, `dir`, `links`: symlinks (e.g. the 210 toybox applets) and empty directories
 
 Every produced file is checked against its SHA-256; our helper programs are checked against

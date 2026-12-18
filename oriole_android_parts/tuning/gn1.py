@@ -2,8 +2,8 @@
 """Finish the main camera (GN1, "nagual") tuning file.
 
 The generator writes the exposure block `Agc` and the front camera's measured noise model. The package uses instead:
-- the constant blocks of data/s5kgn1-blocks.yaml: `Af` (Google gAF parameters, without this phone's calibration),
-  `GcamAe` and `Ltm`;
+- the blocks of data/s5kgn1-blocks.yaml: `Af` with Google's gAF parameters (filled in from the `gaf_rear_normal_preview`
+  and `actuator_tuning_rear_normal` tables in libg3a.so) but without this phone's calibration, `GcamAe` and `Ltm`;
 - `noiseTable`: Android's HQDNS sigma table of the GN1 (std_lut_y of the first exposure-ratio and CCT node, gains
   1..128), applied with the scale 0.55 (= Android's sigma / sigma measured at the front camera).
 
@@ -13,6 +13,33 @@ the factory image. data/s5kgn1-blocks.yaml leaves two marked lines for it (see `
 import os
 
 from .yaml import exposure_agc, one
+
+
+def af_parameters(gaf, actuator):
+    """Template values from the decoded gaf_rear_normal_preview and actuator_tuning_rear_normal tables."""
+    search = one(gaf, 'search_algo')
+    fv = one(search, 'fv')
+    steps = one(fv, 'step_table')
+    logical = one(actuator, 'anchor_points_logical')
+
+    def items(values):
+        return ', '.join(str(x) for x in values)
+    return {
+        'range': one(actuator, 'max_position_logical'),
+        'macro_logical': one(logical, 'macro'),
+        'infinity_logical': one(logical, 'infinity'),
+        'hyperfocal_logical': one(logical, 'hyperfocal'),
+        # first BV level of the contrast search thresholds
+        'flat_curve_ratio': one(one(fv, 'threshold'), 'thres_flat_curve_ratio')[0],
+        'macro_distance': one(one(actuator, 'anchor_points_mm'), 'macro') / 1000,
+        'search_min': one(fv, 'search_all_near'),
+        'search_max': one(fv, 'search_all_far'),
+        'start': one(actuator, 'initial_lens_position_logical'),
+        'centre': one(fv, 'lens_pos_mid_point'),
+        'coarse_from': items(one(steps, 'thres_zone_lens_pos')),
+        'coarse_step': items(one(steps, 'active_bright_light')),
+        'fine_step': one(one(search, 'precision'), 'step_size'),
+    }
 
 DATA = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'data')
 AF_MARK = '      # @CALIBRATION:af@'
@@ -48,14 +75,21 @@ def noise_table(full):
     return o
 
 
-def finish(lines, full):
+def blocks(af):
+    with open(os.path.join(DATA, 's5kgn1-blocks.yaml')) as f:
+        lines = f.read().rstrip('\n').split('\n')
+    while lines and lines[0].startswith('#'):
+        lines.pop(0)
+    return '\n'.join(lines).format(**af).split('\n')
+
+
+def finish(lines, full, af):
     agc = exposure_agc()
     i = lines.index(agc[0])
     if lines[i:i + len(agc)] != agc:
         raise ValueError('generator output: Agc block not found')
-    with open(os.path.join(DATA, 's5kgn1-blocks.yaml')) as f:
-        blocks = f.read().rstrip('\n').split('\n')
-    lines = lines[:i] + blocks + lines[i + len(agc):]
+    blocks_ = blocks(af)
+    lines = lines[:i] + blocks_ + lines[i + len(agc):]
     i = lines.index('      noiseModel: [ 1.89e-4, 6.4e-8, 4.0e-7 ]')
     return lines[:i] + noise_table(full) + lines[i + 1:]
 

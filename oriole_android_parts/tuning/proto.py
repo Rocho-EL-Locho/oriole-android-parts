@@ -2,7 +2,7 @@
 """Protobuf helpers for the camera tuning of the Pixel camera HAL ("Lyric", APEX com.google.pixel.camera.hal).
 
 Ported from the Pixel 6 port's tools/lyric-tuning (extract_fdp.py, filter_fds.py, carve.py, k6_carve_basic.py,
-pbdec.py, pbtext.py). The HAL libraries embed the FileDescriptorProtos of their schemas and some tuning tables as
+k6d_carve_gaf.py, pbdec.py, pbtext.py). The HAL libraries embed the FileDescriptorProtos of their schemas and some tuning tables as
 serialized protobuf; this module cuts them out, decodes tuning data with the schema into protobuf text format, and
 reads that text back into nested Python data. The text step is kept on purpose: the generated YAML files depend
 on its number formatting ('%.6g').
@@ -207,6 +207,72 @@ def carve_basic(b):
         if r is None:
             raise ValueError('basic table not found: ' + m.group(2).decode())
         out[m.group(2).decode()] = b[r[0]:r[1]]
+    return out
+
+
+# gAF and actuator tuning in libg3a.so (k6d_carve_gaf.py): name prefix -> (wire type per field, filename field)
+_GAF_KINDS = {
+    'gaf_': ({1: 2, 2: 2, 3: 2, 4: 2, 5: 2, 7: 2, 8: 2, 9: 2}, 7),
+    'actuator_tuning_': ({1: 0, 2: 2, 3: 2, 4: 5, 5: 0, 6: 0, 7: 0, 8: 0, 9: 2, 10: 2, 11: 2, 12: 2, 13: 2,
+                          14: 2, 15: 0, 16: 0}, 12),
+}
+
+
+def _gaf_field(b, i, wire):
+    t, i = varint(b, i)
+    fn, wt = t >> 3, t & 7
+    if wire.get(fn) != wt:
+        return None
+    if wt == 0:
+        _, i = varint(b, i)
+    elif wt == 5:
+        i += 4
+    elif wt == 1:
+        i += 8
+    else:
+        n, i = varint(b, i)
+        i += n
+    return fn, i
+
+
+def _gaf_cut(b, pos, limit, wire, fname):
+    """Earliest start from which the fields read in non-descending order up to exactly the name; after the name,
+    read on while the numbers do not descend (repeated fields)."""
+    for s in range(limit, pos):
+        try:
+            i, last = s, 0
+            while i < pos:
+                r = _gaf_field(b, i, wire)
+                if r is None or r[0] < last or r[0] >= fname:
+                    break
+                last, i = r
+            if i != pos or s == pos:
+                continue
+            while i < len(b):
+                r = _gaf_field(b, i, wire)
+                if r is None or r[0] < last:
+                    break
+                last, i = r
+            return s, i
+        except IndexError:
+            continue
+    return None
+
+
+def carve_gaf(b):
+    """gaf_proto.GAfTuning (gaf_*) and actuator.ActuatorTuning (actuator_tuning_*) blobs: name -> bytes."""
+    out = {}
+    for prefix, (wire, fname) in _GAF_KINDS.items():
+        tag = bytes([(fname << 3) | 2])
+        for m in re.finditer(re.escape(tag) + rb'([\x05-\x7f])' + prefix.encode(), b):
+            n = m.group(1)[0]
+            name = b[m.start() + 2:m.start() + 2 + n]
+            if not re.fullmatch(rb'[a-z0-9_]+', name):
+                continue
+            r = _gaf_cut(b, m.start(), max(0, m.start() - 400_000), wire, fname)
+            if r is None:
+                raise ValueError('gAF table not found: ' + name.decode())
+            out[name.decode()] = b[r[0]:r[1]]
     return out
 
 

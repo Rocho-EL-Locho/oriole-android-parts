@@ -24,6 +24,7 @@ class Tuning:
         g3a = f.read('camera:/lib64/libg3a.so')
         self._cc = proto.carve_color_control(g3a)
         self._basic = proto.carve_basic(g3a)
+        self._gaf = proto.carve_gaf(g3a)
 
     def decode(self, data, msgtype):
         return proto.parse_text(self._schema.decode(data, msgtype))
@@ -45,5 +46,7 @@ class Tuning:
         self.log('generating %s.yaml ...' % sensor)
         lines, full = self.generator_output(sensor)
         if sensor == 's5kgn1':
-            lines = gn1.finish(lines, full)
+            gaf = self.decode(self._gaf['gaf_rear_normal_preview'], '.gaf_proto.GAfTuning')
+            actuator = self.decode(self._gaf['actuator_tuning_rear_normal'], '.actuator.ActuatorTuning')
+            lines = gn1.finish(lines, full, gn1.af_parameters(gaf, actuator))
         return ('\n'.join(lines) + '\n').encode()
