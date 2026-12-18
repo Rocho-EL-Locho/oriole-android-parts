@@ -9,7 +9,8 @@
 # Sources: SRC (default OUTDIR/src) holds checkouts of oriole-camera, oriole-fingerprint, oriole-gnss, oriole-audio
 # and oriole-modem. Missing ones are cloned from GitHub at the pinned tag.
 #
-# Result in OUTDIR: the programs (paths as named in manifest/prebuilt.json) and SHA256SUMS.
+# Result in OUTDIR: the programs (paths as named in manifest/prebuilt.json) and SHA256SUMS. With ARCHIVE=FILE.tar.gz
+# they are also packed into a reproducible archive (the release asset that `--prebuilt URL` downloads).
 set -eu
 O=${1:?usage: build-prebuilt.sh OUTDIR}
 mkdir -p "$O"; O=$(cd "$O" && pwd)
@@ -60,3 +61,8 @@ sh "$SRC/oriole-modem/tools/build-libprop.sh" "$O"
 	pdaf-stubs/libnativewindow.so pdaf-stubs/libsync.so fp-bridge libfpprop.so gnss-bridge fake-sensorservice \
 	preload-exec libgnss-shim.so waves fvsam libprop.so > SHA256SUMS)
 cat "$O/SHA256SUMS"
+if [ -n "${ARCHIVE:-}" ]; then
+	tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -C "$O" -cf - \
+		$(cut -d' ' -f3 "$O/SHA256SUMS") SHA256SUMS | gzip -n9 > "$ARCHIVE"
+	sha256sum "$ARCHIVE"
+fi

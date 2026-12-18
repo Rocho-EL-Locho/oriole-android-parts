@@ -1,0 +1,19 @@
+# Changelog
+
+## 1.0.0
+
+First release.
+
+- `oriole-android-parts build` builds the ten private Pixel 6 packages (`firmware-google-oriole-{audio,bt,haptics,sensors,wlan}`,
+  `oriole-{audio,camera,fingerprint,gnss,modem}-android`) from the factory image CP3A.261005.002.A1 and writes a
+  signed local apk repository with index and public key.
+- Accepts only that factory image (or the image zip inside it), checked by size and SHA-256; reads vendor.img,
+  system.img and the APEX payloads straight from the zip.
+- Generates the voice tuning files (fvsam under qemu-aarch64), the HDRnet weights (gcam deobfuscation) and the
+  libcamera tuning files of the three cameras (camera tuning generator ported from the Pixel 6 port).
+- `s5kgn1.yaml` comes without the per-phone AF/PDAF calibration (marked placeholders); the LC898128 helper program
+  for the later on-phone calibration is shipped as `/usr/lib/gcam-oriole/lc898128-af-helper.bin`.
+- `tools/build-prebuilt.sh` builds our helper programs from the public sources (NDK r27c, host clang), optionally as a
+  reproducible archive for release assets.
+- Tests: manifest and packaging checks, and an acceptance test against the reference packages (everything
+  byte-identical except the four listed differences).
