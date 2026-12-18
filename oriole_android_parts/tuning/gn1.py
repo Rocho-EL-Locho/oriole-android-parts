@@ -44,6 +44,15 @@ def af_parameters(gaf, actuator):
 DATA = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'data')
 AF_MARK = '      # @CALIBRATION:af@'
 PDAF_MARK = '      # @CALIBRATION:pdaf@'
+MISSING_NOTE = (
+    '      # PER-PHONE CALIBRATION MISSING: the infinity/macro AK7377 codes and the\n'
+    '      # PDAF DCC maps of the module are stored in the LC898128 OIS flash of each\n'
+    '      # phone, not in the factory image. Until the on-phone calibration step adds\n'
+    '      # them at the two markers below, the lens uses the full actuator range\n'
+    '      # (infinity 0, macro 4095) with contrast AF only (no phase detection).\n')
+CALIBRATED_NOTE = (
+    '      # infinity/macro and the PDAF DCC maps: module calibration read from the\n'
+    '      # LC898128 OIS flash of this phone by oriole-gn1-calibrate.\n')
 LEVELS = [0, 64, 128, 256, 640, 1024, 2048, 4095]
 GAINS = [1, 2, 4, 8, 16, 32, 64, 128]
 
@@ -114,5 +123,6 @@ def calibrate(text, infinity, macro, dcc_slope, dcc_offset):
     pdaf = pdaf.format(infinity=infinity, macro=macro, dcc_slope=rows(dcc_slope, 20), dcc_offset=rows(dcc_offset, 21))
     if text.count(AF_MARK + '\n') != 1 or text.count(PDAF_MARK + '\n') != 1:
         raise ValueError('calibration markers not found (already calibrated?)')
+    text = text.replace(MISSING_NOTE, CALIBRATED_NOTE)
     text = text.replace(AF_MARK + '\n', '      infinity: %d\n      macro: %d\n' % (infinity, macro))
     return text.replace(PDAF_MARK + '\n', pdaf + '\n')

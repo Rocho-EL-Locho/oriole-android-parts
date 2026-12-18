@@ -15,7 +15,7 @@
     {"path": "usr/lib/gcam-oriole/lc898128-af-helper.bin", "slice": "camera:/lib64/liblyric_hwl.so", "offset": 1689867, "length": 1725, "mode": "644", "sha256": "2f5ad2a352bc953453b2637f8c87271a4df16a2ac7d97dd4ede7235df3dae150"},
     {"path": "usr/lib/gcam-oriole/libgcam_ae.so", "copy": "camera:/lib64/libgcam_ae.so", "mode": "644", "sha256": "bd9cba6bf0b3665e82f060fbe85a18e93c389cc6f5fed9b7adc807e691c134a9"},
     {"path": "usr/lib/gcam-oriole/libgoog_pdaf2_core.so", "copy": "camera:/lib64/libgoog_pdaf2_core.so", "mode": "644", "sha256": "419944d1f4e76848c91a58d565bf4176015dde2b01a2ad93847119f6cd99fbe4"},
-    {"path": "usr/lib/gcam-oriole/oriole-gn1-calibrate", "phone": "oriole-gn1-calibrate", "mode": "755", "sha256": "1cbcb4938adebc21f6c7ea4427a31dc1a0343265c017a532e8daf05987a5674f"},
+    {"path": "usr/lib/gcam-oriole/oriole-gn1-calibrate", "phone": "oriole-gn1-calibrate", "mode": "755", "sha256": "36c160285b8b27638f730e26cf0b3e4962387c072d2ec7ba98e1c5bf1d569556"},
     {"path": "usr/lib/gcam-oriole/pdaf-service", "prebuilt": "pdaf-service", "mode": "755"},
     {"path": "usr/lib/gcam-oriole/pdaf-stubs/libEGL.so", "prebuilt": "pdaf-stubs/libEGL.so", "mode": "755"},
     {"path": "usr/lib/gcam-oriole/pdaf-stubs/libGLESv2.so", "prebuilt": "pdaf-stubs/libGLESv2.so", "mode": "755"},

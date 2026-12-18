@@ -7,6 +7,8 @@
   read-only from the LC898128 (same sequence as Google's camera HAL) and writes the calibrated tuning file
   `/etc/libcamera/ipa/simple/s5kgn1.yaml`; `oriole-gn1-calibrate.service` runs it once at boot. Options
   `--values-only`, `--input`, `--output`, `--force`, `--helper`, `--bus`, `--wait`.
+- After the calibration the note above the Af block says where the values come from (instead of "calibration missing").
+- Checked on a Pixel 6: the values read from the chip and the calibrated file equal the hand-calibrated tuning file.
 - New manifest entry kind `phone` for our own on-phone files.
 - Tests: replay of a recorded (synthetic) I2C transcript, insertion identical to `gn1.calibrate()`, refusal of an
   existing output, device discovery.
