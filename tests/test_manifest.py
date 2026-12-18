@@ -16,7 +16,8 @@ sys.path.insert(0, HERE)
 from oriole_android_parts import apk  # noqa: E402
 from oriole_android_parts.tuning import gn1  # noqa: E402
 
-KINDS = {'copy', 'slice', 'tree', 'edit', 'props', 'text', 'file', 'prebuilt', 'generate', 'link', 'dir', 'links'}
+KINDS = {'copy', 'slice', 'tree', 'edit', 'props', 'text', 'file', 'phone', 'prebuilt', 'generate', 'link', 'dir',
+         'links'}
 
 
 def manifests():
@@ -47,8 +48,10 @@ class Manifest(unittest.TestCase):
                     self.assertIn(ref.split(':')[0], sources, e)
                 if kind == 'prebuilt':
                     self.assertIn(e['prebuilt'], prebuilt, e)
-                if kind in ('file', 'links'):
-                    data = open(os.path.join(HERE, 'data', e[kind]), 'rb').read()
+                if kind in ('file', 'links', 'phone'):
+                    base = ('oriole_android_parts', 'phone') if kind == 'phone' else ('data',)
+                    with open(os.path.join(HERE, *base, e[kind]), 'rb') as f:
+                        data = f.read()
                     if 'sha256' in e:
                         self.assertEqual(hashlib.sha256(data).hexdigest(), e['sha256'], e)
                 if kind == 'text':

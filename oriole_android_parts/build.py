@@ -11,6 +11,7 @@ Entry kinds (one key besides "path", "mode" and "sha256" says what the entry is)
   props     "<source>:<path>"   lines matching "keep", followed by the lines of "append"
   text      "..."               literal contents
   file      "<name>"            a file from this repository's data/ directory
+  phone     "<name>"            one of our on-phone programs or units from oriole_android_parts/phone/
   prebuilt  "<name>"            one of our programs from the --prebuilt directory (manifest/prebuilt.json)
   generate  "voice" | "hdrnet" | "tuning"   produced from image files ("args" as needed)
   link      "<target>"          symbolic link
@@ -29,6 +30,7 @@ from .tuning import Tuning
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(HERE, 'data')
+PHONE = os.path.join(HERE, 'oriole_android_parts', 'phone')
 
 
 class BuildError(Exception):
@@ -168,6 +170,9 @@ class Builder:
             return self._checked(e, e['text'].encode())
         if 'file' in e:
             with open(os.path.join(DATA, e['file']), 'rb') as f:
+                return self._checked(e, f.read())
+        if 'phone' in e:
+            with open(os.path.join(PHONE, e['phone']), 'rb') as f:
                 return self._checked(e, f.read())
         if 'prebuilt' in e:
             data = self.prebuilt.get(e['prebuilt'])
