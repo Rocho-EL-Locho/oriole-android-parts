@@ -20,6 +20,8 @@ download yourself, and writes ready-to-install apk packages plus a signed local 
 
 Names, versions, dependencies and file trees are the same as those of the packages the port uses (see "Tests").
 
+
+This tool is step 2 of the [installation guide](https://github.com/Rocho-EL-Locho/pixel6-nura-postmarketos-unofficial/blob/main/docs/install.md).
 ## Legal note
 
 The packages you build contain files from Google's factory image (firmware, libraries, tuning data, and data derived
