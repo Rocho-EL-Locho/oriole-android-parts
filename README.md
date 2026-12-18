@@ -13,7 +13,7 @@ download yourself, and writes ready-to-install apk packages plus a signed local 
 | `firmware-google-oriole-sensors` | sensor registry (USF) for the AoC |
 | `firmware-google-oriole-wlan` | BCM4389 Wi-Fi firmware, NVRAM and CLM |
 | `oriole-audio-android` | Android runtime with Waves MaxxAudio for [oriole-audio](https://github.com/Rocho-EL-Locho/oriole-audio), voice tuning for calls |
-| `oriole-camera-android` | gcam AE and PDAF libraries, HDRnet weights, the libcamera tuning files of the three cameras, services for [oriole-camera](https://github.com/Rocho-EL-Locho/oriole-camera) |
+| `oriole-camera-android` | gcam AE and PDAF libraries, HDRnet weights, the libcamera tuning files of the three cameras, services for [oriole-camera](https://github.com/Rocho-EL-Locho/oriole-camera), the on-phone autofocus calibration of the main camera |
 | `oriole-fingerprint-android` | Goodix fingerprint service and Trusty app for [oriole-fingerprint](https://github.com/Rocho-EL-Locho/oriole-fingerprint) |
 | `oriole-gnss-android` | Broadcom GNSS chain in an Android chroot for [oriole-gnss](https://github.com/Rocho-EL-Locho/oriole-gnss) |
 | `oriole-modem-android` | modem programs `cbd`/`rfsd`, carrier configuration and device properties for [oriole-modem](https://github.com/Rocho-EL-Locho/oriole-modem) |
@@ -145,6 +145,7 @@ Entry kinds (details in `oriole_android_parts/build.py`):
   of the modem = the `key=value` lines of `vendor/build.prop` plus five fixed lines
 - `text`, `file`: our own small files (`data/`: SELinux dummy policy, service manifests, toybox applet list)
 - `prebuilt`: our helper programs
+- `phone`: our own on-phone program and service from `oriole_android_parts/phone/` (the GN1 calibration step)
 - `generate`:
   - `voice`: our `fvsam` runs Google's `libfvsam_prm_parser.so` on the `/etc/aoc/*.dat` tuning under qemu-aarch64
     and writes the voice tuning per device and bandwidth
@@ -166,24 +167,52 @@ so no apk-tools are needed on the build machine.
 kernel's `scripts/selinux/mdp`) with `checkpolicy -U allow` (policy version 35); it contains no data from Google.
 Every symbol name in it occurs in `dummy-policy.conf`.
 
-## Follow-up: GN1 (main camera) calibration on the phone
+## GN1 (main camera) calibration on the phone
 
-The autofocus of the main camera needs per-module calibration that is stored only in the LC898128 OIS flash of
-each phone, not in the factory image: the AK7377 infinity/macro codes and the 8x6 PDAF DCC maps. The generated
-`/usr/share/libcamera/ipa/simple/s5kgn1.yaml` therefore has two marked placeholder lines (`# @CALIBRATION:af@`,
-`# @CALIBRATION:pdaf@`). Without calibration the lens uses the full actuator range with contrast autofocus only.
+The autofocus of the main camera needs a per-module calibration that is stored only in the flash of the LC898128 OIS
+chip of each phone, not in the factory image: the AK7377 infinity/macro codes and the two 8x6 PDAF DCC maps. The
+packaged `/usr/share/libcamera/ipa/simple/s5kgn1.yaml` therefore has two marked placeholder lines
+(`# @CALIBRATION:af@`, `# @CALIBRATION:pdaf@`); without calibration the lens uses the full actuator range with
+contrast autofocus only.
 
-A later on-phone step will read the calibration and fill in the markers
-(`oriole_android_parts.tuning.gn1.calibrate()` with the template `data/s5kgn1-pdaf.yaml`). For that step the
-package already ships the 1725-byte helper program that Google's camera HAL loads into the LC898128 to read its
-flash, cut out of `liblyric_hwl.so` (file offset 0x19C90B, SHA-256
-`2f5ad2a352bc953453b2637f8c87271a4df16a2ac7d97dd4ede7235df3dae150`):
-`/usr/lib/gcam-oriole/lc898128-af-helper.bin`.
+`oriole-camera-android` ships the step that fills them in: `/usr/lib/gcam-oriole/oriole-gn1-calibrate` (Python
+standard library only). It reads the calibration **read-only**, with the same sequence as Google's camera HAL:
+
+1. find the AK7377 lens sub-device and the I2C bus it sits on (the LC898128 is at address 0x24 on the same bus);
+   refuse if the camera, the lens or the bus is open in another process, or a kernel driver is bound to 0x24;
+2. keep the camera supplies on by setting the AK7377 focus control every 0.5 s;
+3. check the chip version, load Google's 1725-byte helper program (`lc898128-af-helper.bin`, cut from
+   `liblyric_hwl.so`, checked by SHA-256) into the chip's program memory, check its checksum, let it load the user
+   area, and read flash words. Writes go only to the RAM/command addresses of this sequence (an allow-list in the
+   program); the flash and write-protection registers are never written. Any I2C error ends the run without retry;
+4. take infinity/macro like the HAL (forward pair, else up, else down) and the DCC slope/offset maps
+   (big-endian u16/s16 divided by 4), stop holding the supplies (the chip restarts its OIS firmware when they switch
+   off), insert the values at the markers and write `/etc/libcamera/ipa/simple/s5kgn1.yaml` atomically. libcamera
+   prefers `/etc/libcamera/ipa` over `/usr/share/libcamera/ipa`.
+
+**Automatic:** `oriole-gn1-calibrate.service` runs it once at boot, before the graphical login, as long as
+`/etc/libcamera/ipa/simple/s5kgn1.yaml` does not exist and the packaged file still has the markers. Check with
+`journalctl -b -u oriole-gn1-calibrate`. Turn it off with `systemctl mask oriole-gn1-calibrate.service`.
+
+**By hand** (as root, with no camera app or other libcamera user running):
+
+```sh
+/usr/lib/gcam-oriole/oriole-gn1-calibrate --values-only        # print the values as JSON, change nothing
+/usr/lib/gcam-oriole/oriole-gn1-calibrate                      # write /etc/libcamera/ipa/simple/s5kgn1.yaml
+/usr/lib/gcam-oriole/oriole-gn1-calibrate --input IN.yaml --output /tmp/calibrated.yaml
+```
+
+Options: `--input PATH` (tuning file with the markers), `--output PATH`, `--force` (overwrite an existing output; by
+default the program refuses before touching the chip), `--helper PATH`, `--bus /dev/i2c-N` (instead of the bus of
+the AK7377), `--wait SECONDS` (wait for the AK7377 to appear, used by the service).
+
+**Undo:** delete `/etc/libcamera/ipa/simple/s5kgn1.yaml`. The packaged file is never changed; the service then
+calibrates again at the next boot unless it is masked.
 
 ## Tests
 
 ```sh
-python3 -m unittest discover tests          # manifests, packaging, calibration helper (no image needed)
+python3 -m unittest discover tests          # manifests, packaging, calibration step (no image or phone needed)
 tests/compare-with-reference.py --out repo --reference DIR [--reference DIR ...] --apk /path/to/apk.static
 ```
 
@@ -195,7 +224,13 @@ generated index. Allowed differences are listed in `tests/expected-differences.j
 - `waves` (oriole-audio-android) and `libprop.so` (oriole-modem-android): built from the current English sources;
   the reference packages were built from earlier sources with other strings and symbol names
 - `s5kgn1.yaml`: without the per-phone calibration (see above)
-- `lc898128-af-helper.bin`: new file
+- `lc898128-af-helper.bin`, `oriole-gn1-calibrate`, `oriole-gn1-calibrate.service` and its link in
+  `multi-user.target.wants`: new files (with their parent directories)
+
+The unit tests of the calibration step replay an I2C transcript (`tests/data/lc898128-read.json`) that was recorded
+from the logic of the original read script against a simulated chip with synthetic values: every write must be
+byte-identical and in the same order. They also check that the insertion gives the same file as
+`oriole_android_parts.tuning.gn1.calibrate()`.
 
 Everything else is byte-identical.
 

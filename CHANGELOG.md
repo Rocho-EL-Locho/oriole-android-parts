@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.0
+
+- `oriole-camera-android` gets the on-phone autofocus calibration of the main camera:
+  `/usr/lib/gcam-oriole/oriole-gn1-calibrate` reads the AK7377 infinity/macro codes and the two 8x6 PDAF DCC maps
+  read-only from the LC898128 (same sequence as Google's camera HAL) and writes the calibrated tuning file
+  `/etc/libcamera/ipa/simple/s5kgn1.yaml`; `oriole-gn1-calibrate.service` runs it once at boot. Options
+  `--values-only`, `--input`, `--output`, `--force`, `--helper`, `--bus`, `--wait`.
+- New manifest entry kind `phone` for our own on-phone files.
+- Tests: replay of a recorded (synthetic) I2C transcript, insertion identical to `gn1.calibrate()`, refusal of an
+  existing output, device discovery.
+
 ## 1.0.0
 
 First release.
