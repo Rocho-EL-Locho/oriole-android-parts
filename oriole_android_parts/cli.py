@@ -13,6 +13,7 @@ import hashlib
 import io
 import json
 import os
+import subprocess
 import sys
 import tarfile
 import tempfile
@@ -106,6 +107,7 @@ def cmd_build(a):
     unknown = [n for n in wanted if n not in pkgs]
     if unknown:
         raise BuildError('unknown package(s): ' + ' '.join(unknown))
+    factory = Factory(a.factory, ident, check=not a.skip_factory_check)
     out = os.path.abspath(a.out)
     arch = os.path.join(out, 'aarch64')
     os.makedirs(arch, exist_ok=True)
@@ -114,7 +116,6 @@ def cmd_build(a):
         f.write(key.public_pem())
     builddate = int(os.environ.get('SOURCE_DATE_EPOCH') or calendar.timegm(time.strptime(ident['date'], '%Y-%m-%d')))
 
-    factory = Factory(a.factory, ident, check=not a.skip_factory_check)
     warnings = []
     with tempfile.TemporaryDirectory(prefix='oriole-android-parts-') as work:
         prebuilt = Prebuilt(a.prebuilt, load('prebuilt.json'), work)
@@ -156,6 +157,13 @@ def main(argv=None):
     try:
         if a.cmd == 'build':
             cmd_build(a)
+    except ImportError as e:
+        print('error: %s (numpy is needed for the HDRnet weights)' % e, file=sys.stderr)
+        return 1
+    except subprocess.CalledProcessError as e:
+        print('error: %s failed: %s' % (e.cmd[0], (e.stderr or b'').decode(errors='replace').strip()),
+              file=sys.stderr)
+        return 1
     except (BuildError, FactoryError, OSError, ValueError) as e:
         print('error: %s' % e, file=sys.stderr)
         return 1
