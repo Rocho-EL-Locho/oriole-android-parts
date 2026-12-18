@@ -9,6 +9,7 @@
   "depends": [],
   "provides": ["klang-google-oriole=4-r0"],
   "replaces": ["klang-google-oriole"],
+  "voice": {"root": "usr/lib/oriole-audio/android", "program": "fvsam", "add": {"vendor/lib64/libfvsam_prm_parser.so": "vendor:/lib64/libfvsam_prm_parser.so", "vendor/etc/aoc/BLUETOOTH.dat": "vendor:/etc/aoc/BLUETOOTH.dat", "vendor/etc/aoc/HANDSET.dat": "vendor:/etc/aoc/HANDSET.dat", "vendor/etc/aoc/HANDSFREE.dat": "vendor:/etc/aoc/HANDSFREE.dat", "vendor/etc/aoc/HEADSET.dat": "vendor:/etc/aoc/HEADSET.dat", "vendor/etc/aoc/mcps.dat": "vendor:/etc/aoc/mcps.dat"}},
   "entries": [
     {"path": "usr/lib/oriole-audio/android/system/bin/linker64", "copy": "runtime:/bin/linker64", "mode": "755", "sha256": "138569e34bf22647a5f8409fdaecb08bc5f5a04b2e91069fa7d650c6bb337f74"},
     {"path": "usr/lib/oriole-audio/android/system/lib64/ld-android.so", "copy": "system:/system/lib64/ld-android.so", "mode": "644", "sha256": "07e50172fef87894d1c95b84ba222dd7d5fd999a8c72f354c69770eebb5e92b5"},

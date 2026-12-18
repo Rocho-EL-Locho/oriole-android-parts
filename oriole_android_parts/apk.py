@@ -15,6 +15,7 @@ import os
 import subprocess
 import tarfile
 import tempfile
+import zlib
 
 
 def gz(raw):
@@ -107,35 +108,70 @@ def pkginfo(meta, size, datahash, builddate, generator):
 
 
 def build_package(meta, entries, key, builddate, generator):
-    """Return (apk bytes, index record) for one package."""
+    """Signed apk v2 package (bytes)."""
     data = gz(data_tar(entries, builddate))
     size = sum(len(e[2]) for e in entries.values() if e[0] == 'file')
     info = pkginfo(meta, size, hashlib.sha256(data).hexdigest(), builddate, generator)
     control = gz(tar_member('.PKGINFO', info, builddate))
-    apk = key.signature_stream(control, builddate) + control + data
+    return key.signature_stream(control, builddate) + control + data
+
+
+def gzip_streams(data):
+    """Split concatenated gzip members; returns the raw bytes of each member."""
+    out, pos = [], 0
+    while pos < len(data):
+        d = zlib.decompressobj(wbits=31)
+        d.decompress(data[pos:])
+        if not d.eof:
+            raise ValueError('truncated gzip stream')
+        end = len(data) - len(d.unused_data)
+        out.append(data[pos:end])
+        pos = end
+    return out
+
+
+def read_pkginfo(apk):
+    """(fields of .PKGINFO as dict of lists, control stream) of a package."""
+    streams = gzip_streams(apk)
+    control = streams[1] if len(streams) == 3 else streams[0]
+    t = tarfile.open(fileobj=io.BytesIO(gzip.decompress(control)))
+    info = {}
+    for line in t.extractfile('.PKGINFO').read().decode().splitlines():
+        if ' = ' in line and not line.startswith('#'):
+            k, v = line.split(' = ', 1)
+            info.setdefault(k, []).append(v)
+    return info, control
+
+
+def index_record(apk):
+    """APKINDEX record of a package, with the fields `apk index` writes."""
+    info, control = read_pkginfo(apk)
+    one = {k: v[0] for k, v in info.items()}
     rec = ['C:Q1' + base64.b64encode(hashlib.sha1(control).digest()).decode(),
-           'P:' + meta['name'],
-           'V:%s-r%d' % (meta['pkgver'], meta['pkgrel']),
-           'A:' + meta['arch'],
+           'P:' + one['pkgname'],
+           'V:' + one['pkgver'],
+           'A:' + one['arch'],
            'S:%d' % len(apk),
-           'I:%d' % size,
-           'T:' + meta['pkgdesc'],
-           'U:' + meta['url'],
-           'L:' + meta['license'],
-           'o:' + meta.get('origin', meta['name']),
-           't:%d' % builddate]
-    if meta.get('depends'):
-        rec.append('D:' + ' '.join(meta['depends']))
-    if meta.get('provides'):
-        rec.append('p:' + ' '.join(meta['provides']))
-    return apk, '\n'.join(rec) + '\n'
+           'I:' + one['size'],
+           'T:' + one['pkgdesc'],
+           'U:' + one['url'],
+           'L:' + one['license'],
+           'o:' + one['origin'],
+           't:' + one['builddate']]
+    if info.get('depend'):
+        rec.append('D:' + ' '.join(info['depend']))
+    if info.get('provides'):
+        rec.append('p:' + ' '.join(info['provides']))
+    return one['pkgname'], '\n'.join(rec) + '\n'
 
 
-def write_index(path, records, description, key, mtime):
-    """Signed APKINDEX.tar.gz from the index records of build_package()."""
-    index = ''.join(r + '\n' for _, r in sorted(records)).encode()
+def write_index(path, apks, description, key, mtime):
+    """Signed APKINDEX.tar.gz for a list of package files."""
+    records = sorted(index_record(open(p, 'rb').read()) for p in apks)
+    index = ''.join(r + '\n' for _, r in records).encode()
     raw = tar_member('DESCRIPTION', description.encode(), mtime) + tar_member('APKINDEX', index, mtime)
     raw += b'\0' * 1024
     stream = gz(raw)
     with open(path, 'wb') as f:
         f.write(key.signature_stream(stream, mtime) + stream)
+    return [name for name, _ in records]

@@ -1,6 +1,7 @@
 {
   "device": "oriole",
   "build": "CP3A.261005.002.A1",
+  "date": "2026-10-05",
   "download": "https://developers.google.com/android/images#oriole",
   "factory_zip": {
     "name": "oriole-cp3a.261005.002.a1-factory-1257b58e.zip",
