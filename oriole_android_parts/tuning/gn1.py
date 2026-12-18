@@ -97,7 +97,9 @@ def finish(lines, full, af):
 def calibrate(text, infinity, macro, dcc_slope, dcc_offset):
     """Insert one phone's AF/PDAF calibration into a finished s5kgn1.yaml (for the on-phone step).
 
-    infinity/macro: AK7377 codes; dcc_slope/dcc_offset: 48 values each (8x6 DCC maps)."""
+    infinity/macro: AK7377 codes; dcc_slope/dcc_offset: 48 values each (8x6 DCC maps). The standalone on-phone program
+    oriole_android_parts/phone/oriole-gn1-calibrate has a copy of this function and of the template; the unit tests
+    check that both give the same file."""
     if len(dcc_slope) != 48 or len(dcc_offset) != 48:
         raise ValueError('the DCC maps have 8x6 values')
     with open(os.path.join(DATA, 's5kgn1-pdaf.yaml')) as f:
