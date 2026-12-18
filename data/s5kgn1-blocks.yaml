@@ -1,0 +1,40 @@
+  - Af:
+      # Google gAF (libg3a gaf_rear_normal / actuator_tuning_rear_normal, REA K.6d):
+      # logical lens positions 0..324, calibrated macro/infinity at 14/296.
+      # PER-PHONE CALIBRATION MISSING: the infinity/macro AK7377 codes and the
+      # PDAF DCC maps of the module are stored in the LC898128 OIS flash of each
+      # phone, not in the factory image. Until the on-phone calibration step adds
+      # them at the two markers below, the lens uses the full actuator range
+      # (infinity 0, macro 4095) with contrast AF only (no phase detection).
+      # @CALIBRATION:af@
+      range: 324
+      macroLogical: 14
+      infinityLogical: 296
+      hyperfocalLogical: 291
+      flatCurveRatio: 1.18
+      macroDistance: 0.105
+      searchMin: 30
+      searchMax: 310
+      start: 200
+      centre: 215
+      coarseFrom: [ 0, 156, 226, 259, 282 ]
+      coarseStep: [ 25, 24, 24, 17, 17 ]
+      fineStep: 4
+      # @CALIBRATION:pdaf@
+  - GcamAe:
+      # libgcam_ae chooses the main camera tuning of oriole for sensor_id
+      # 0/10/11 (REA K.5c gcam-ae-abi §4); f/1.85 of the GN1 module.
+      socket: /run/gcam-ae.sock
+      sensorId: 0
+      fNumber: 1.85
+      maxExposureTime: 66667
+      lowLightGain: 4.0
+      fallback:
+        highlightQuantile: 0.02
+        highlightTarget: 0.9
+        highlightMinMsv: 1.5
+        maxFrameDuration: 66667
+        longFrameGain: 4.0
+  - Ltm:
+      model: /usr/lib/gcam-oriole/hdrnet0.hdrw
+      gridFilter: 0.75

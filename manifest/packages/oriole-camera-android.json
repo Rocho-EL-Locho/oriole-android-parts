@@ -1,0 +1,26 @@
+{
+  "name": "oriole-camera-android",
+  "pkgver": "1",
+  "pkgrel": 1,
+  "pkgdesc": "Google Pixel 6: gcam AE and PDAF libraries with their services for oriole-camera (stock, private)",
+  "url": "https://developers.google.com/android/images",
+  "arch": "aarch64",
+  "license": "proprietary",
+  "depends": ["oriole-gnss-android"],
+  "provides": ["gcam-google-oriole=4-r0"],
+  "replaces": ["gcam-google-oriole", "libcamera-ipa"],
+  "entries": [
+    {"path": "usr/lib/gcam-oriole/gcam-ae-service", "prebuilt": "gcam-ae-service", "mode": "755"},
+    {"path": "usr/lib/gcam-oriole/hdrnet0.hdrw", "generate": "hdrnet", "mode": "644", "sha256": "e749386baf717afaed743524b2ac88d7f9880899a9ac10b2bb32e08893c84ed8"},
+    {"path": "usr/lib/gcam-oriole/libgcam_ae.so", "copy": "camera:/lib64/libgcam_ae.so", "mode": "644", "sha256": "bd9cba6bf0b3665e82f060fbe85a18e93c389cc6f5fed9b7adc807e691c134a9"},
+    {"path": "usr/lib/gcam-oriole/libgoog_pdaf2_core.so", "copy": "camera:/lib64/libgoog_pdaf2_core.so", "mode": "644", "sha256": "419944d1f4e76848c91a58d565bf4176015dde2b01a2ad93847119f6cd99fbe4"},
+    {"path": "usr/lib/gcam-oriole/pdaf-service", "prebuilt": "pdaf-service", "mode": "755"},
+    {"path": "usr/lib/gcam-oriole/pdaf-stubs/libEGL.so", "prebuilt": "pdaf-stubs/libEGL.so", "mode": "755"},
+    {"path": "usr/lib/gcam-oriole/pdaf-stubs/libGLESv2.so", "prebuilt": "pdaf-stubs/libGLESv2.so", "mode": "755"},
+    {"path": "usr/lib/gcam-oriole/pdaf-stubs/libnativewindow.so", "prebuilt": "pdaf-stubs/libnativewindow.so", "mode": "755"},
+    {"path": "usr/lib/gcam-oriole/pdaf-stubs/libsync.so", "prebuilt": "pdaf-stubs/libsync.so", "mode": "755"},
+    {"path": "usr/share/libcamera/ipa/simple/imx355.yaml", "generate": "tuning", "args": ["imx355"], "mode": "644", "sha256": "97b12e996a8d84eb73544725eccb9e07a7b9080d76872139a64b3ba5e0a90d01"},
+    {"path": "usr/share/libcamera/ipa/simple/imx386.yaml", "generate": "tuning", "args": ["imx386"], "mode": "644", "sha256": "5d854601b2a602f942097bcd2b22ba4a7754e8164970b302f4fd6768713ccc4a"},
+    {"path": "usr/share/libcamera/ipa/simple/s5kgn1.yaml", "generate": "tuning", "args": ["s5kgn1"], "mode": "644", "sha256": "9a8727fa5e769b2b5c987bd4e0194792d1494b7c6d2883f3d3d123710076f6b4"}
+  ]
+}
