@@ -27,8 +27,8 @@
     "host_clang": "23.1.5"
   },
   "archive": {
-    "url": null,
-    "sha256": null
+    "url": "https://github.com/Rocho-EL-Locho/oriole-android-parts/releases/download/v1.0.0/oriole-android-parts-prebuilt-1.0.0.tar.gz",
+    "sha256": "64fa1d23e32de6428937239640e2e6191e05c211d9a04be61aa3c22a23acc404"
   },
   "files": {
     "gcam-ae-service": {

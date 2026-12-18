@@ -60,7 +60,14 @@ Not needed: `simg2img`, `lpunpack`, `debugfs`, erofs tools, `checkpolicy`.
 
 ## Usage
 
-1. Build our helper programs from the public sources (clones the source repositories at tag `v1.0.0` from GitHub
+1. Get our helper programs. Easiest: use the ready-built archive of the release (checked against the SHA-256 in
+   `manifest/prebuilt.json`) by passing its URL as `--prebuilt` in step 2:
+
+   ```sh
+   --prebuilt https://github.com/Rocho-EL-Locho/oriole-android-parts/releases/download/v1.0.0/oriole-android-parts-prebuilt-1.0.0.tar.gz
+   ```
+
+   Or build them yourself from the public sources (clones the source repositories at tag `v1.0.0` from GitHub
    into `prebuilt/src` unless `SRC` points to existing checkouts):
 
    ```sh
@@ -70,8 +77,6 @@ Not needed: `simg2img`, `lpunpack`, `debugfs`, erofs tools, `checkpolicy`.
    These are 15 small programs (gcam AE and PDAF services, GL stubs, fingerprint bridge, GNSS helpers, Waves tuning
    tool, voice tuning converter `fvsam`, `libprop.so`), listed with their sources in `manifest/prebuilt.json`. Other
    compiler versions build working programs with other hashes; the tool warns about that and uses them.
-   Later, ready-built programs will be offered as a release archive; `--prebuilt` then also takes its URL and checks
-   it against the SHA-256 in `manifest/prebuilt.json` (downloads without a listed hash are refused).
 
 2. Build the packages:
 
