@@ -173,7 +173,7 @@ Every symbol name in it occurs in `dummy-policy.conf`.
 
 The autofocus of the main camera needs a per-module calibration that is stored only in the flash of the LC898128 OIS
 chip of each phone, not in the factory image: the AK7377 infinity/macro codes and the two 8x6 PDAF DCC maps. The
-packaged `/usr/share/libcamera/ipa/simple/s5kgn1.yaml` therefore has two marked placeholder lines
+packaged `/usr/share/libcamera/ipa/softisp/s5kgn1.yaml` therefore has two marked placeholder lines
 (`# @CALIBRATION:af@`, `# @CALIBRATION:pdaf@`); without calibration the lens uses the full actuator range with
 contrast autofocus only.
 
@@ -189,18 +189,18 @@ standard library only). It reads the calibration **read-only**, with the same se
    program); the flash and write-protection registers are never written. Any I2C error ends the run without retry;
 4. take infinity/macro like the HAL (forward pair, else up, else down) and the DCC slope/offset maps
    (big-endian u16/s16 divided by 4), stop holding the supplies (the chip restarts its OIS firmware when they switch
-   off), insert the values at the markers and write `/etc/libcamera/ipa/simple/s5kgn1.yaml` atomically. libcamera
+   off), insert the values at the markers and write `/etc/libcamera/ipa/softisp/s5kgn1.yaml` atomically. libcamera
    prefers `/etc/libcamera/ipa` over `/usr/share/libcamera/ipa`.
 
 **Automatic:** `oriole-gn1-calibrate.service` runs it once at boot, before the graphical login, as long as
-`/etc/libcamera/ipa/simple/s5kgn1.yaml` does not exist and the packaged file still has the markers. Check with
+`/etc/libcamera/ipa/softisp/s5kgn1.yaml` does not exist and the packaged file still has the markers. Check with
 `journalctl -b -u oriole-gn1-calibrate`. Turn it off with `systemctl mask oriole-gn1-calibrate.service`.
 
 **By hand** (as root, with no camera app or other libcamera user running):
 
 ```sh
 /usr/lib/gcam-oriole/oriole-gn1-calibrate --values-only        # print the values as JSON, change nothing
-/usr/lib/gcam-oriole/oriole-gn1-calibrate                      # write /etc/libcamera/ipa/simple/s5kgn1.yaml
+/usr/lib/gcam-oriole/oriole-gn1-calibrate                      # write /etc/libcamera/ipa/softisp/s5kgn1.yaml
 /usr/lib/gcam-oriole/oriole-gn1-calibrate --input IN.yaml --output /tmp/calibrated.yaml
 ```
 
@@ -208,7 +208,7 @@ Options: `--input PATH` (tuning file with the markers), `--output PATH`, `--forc
 default the program refuses before touching the chip), `--helper PATH`, `--bus /dev/i2c-N` (instead of the bus of
 the AK7377), `--wait SECONDS` (wait for the AK7377 to appear, used by the service).
 
-**Undo:** delete `/etc/libcamera/ipa/simple/s5kgn1.yaml`. The packaged file is never changed; the service then
+**Undo:** delete `/etc/libcamera/ipa/softisp/s5kgn1.yaml`. The packaged file is never changed; the service then
 calibrates again at the next boot unless it is masked.
 
 ## Tests

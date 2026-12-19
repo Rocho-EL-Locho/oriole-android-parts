@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0
+
+- For libcamera 0.8.0 (package `libcamera` r54 from pmaports-oriole): its software ISP IPA is called `softisp`, so
+  `oriole-camera-android` (now r2) installs the three tuning files in `/usr/share/libcamera/ipa/softisp/`, and the GN1
+  calibration reads from there and writes `/etc/libcamera/ipa/softisp/s5kgn1.yaml`. With libcamera r53 or older
+  use version 1.1.0.
+- The tuning files use the AWB mode name `Auto` (was `AwbAuto`) and give zero CCM `offsets`, as libcamera 0.8.0
+  expects; it warned about both on every camera start.
+
 ## 1.1.0
 
 - `oriole-camera-android` gets the on-phone autofocus calibration of the main camera:

@@ -296,7 +296,7 @@ def generate(sensor, cc, basic, lsc, lk):
         o.append('        - ct: %s' % ct)
         o.append('          gains: [ {:.4f}, {:.4f} ]'.format(gr, gb))
     o += ['      AwbMode:',
-          '        AwbAuto:',
+          '        Auto:',
           '          lo: 2000',
           '          hi: 7500',
           '      priors:',
@@ -313,6 +313,7 @@ def generate(sensor, cc, basic, lsc, lk):
         o.append('        - ct: %s' % ct)
         o.append('          ccm: [ ' + ',\n                 '.join(
             ', '.join('{:8.4f}'.format(x) for x in m[r * 3:r * 3 + 3]) for r in range(3)) + ' ]')
+        o.append('          offsets: [ 0, 0, 0 ]')
     width, height, points = lsc_points(lsc)
     o.append('  - Lsc:')
     o.append('      # gains over the full pixel array, outer nodes on its edges')

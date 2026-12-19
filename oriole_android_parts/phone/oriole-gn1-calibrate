@@ -23,7 +23,7 @@ eeprom_parsers/focus.cc and pdaf.cc):
     values at the two markers of the tuning file and write the result atomically.
 
 Usage (as root, camera idle):
-  oriole-gn1-calibrate                       read and write /etc/libcamera/ipa/simple/s5kgn1.yaml
+  oriole-gn1-calibrate                       read and write /etc/libcamera/ipa/softisp/s5kgn1.yaml
   oriole-gn1-calibrate --values-only         only print the values as JSON, change nothing
   oriole-gn1-calibrate --input IN --output OUT [--force]
 
@@ -43,8 +43,8 @@ import tempfile
 import threading
 import time
 
-INPUT = '/usr/share/libcamera/ipa/simple/s5kgn1.yaml'
-OUTPUT = '/etc/libcamera/ipa/simple/s5kgn1.yaml'
+INPUT = '/usr/share/libcamera/ipa/softisp/s5kgn1.yaml'
+OUTPUT = '/etc/libcamera/ipa/softisp/s5kgn1.yaml'
 HELPER = '/usr/lib/gcam-oriole/lc898128-af-helper.bin'
 
 # ---- LC898128 access (read-only path of the HAL) -------------------------------------------------------------------

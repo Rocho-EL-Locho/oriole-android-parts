@@ -1,7 +1,7 @@
 {
   "name": "oriole-camera-android",
   "pkgver": "1",
-  "pkgrel": 1,
+  "pkgrel": 2,
   "pkgdesc": "Google Pixel 6: gcam AE and PDAF libraries with their services for oriole-camera (stock, private)",
   "url": "https://developers.google.com/android/images",
   "arch": "aarch64",
@@ -15,16 +15,16 @@
     {"path": "usr/lib/gcam-oriole/lc898128-af-helper.bin", "slice": "camera:/lib64/liblyric_hwl.so", "offset": 1689867, "length": 1725, "mode": "644", "sha256": "2f5ad2a352bc953453b2637f8c87271a4df16a2ac7d97dd4ede7235df3dae150"},
     {"path": "usr/lib/gcam-oriole/libgcam_ae.so", "copy": "camera:/lib64/libgcam_ae.so", "mode": "644", "sha256": "bd9cba6bf0b3665e82f060fbe85a18e93c389cc6f5fed9b7adc807e691c134a9"},
     {"path": "usr/lib/gcam-oriole/libgoog_pdaf2_core.so", "copy": "camera:/lib64/libgoog_pdaf2_core.so", "mode": "644", "sha256": "419944d1f4e76848c91a58d565bf4176015dde2b01a2ad93847119f6cd99fbe4"},
-    {"path": "usr/lib/gcam-oriole/oriole-gn1-calibrate", "phone": "oriole-gn1-calibrate", "mode": "755", "sha256": "36c160285b8b27638f730e26cf0b3e4962387c072d2ec7ba98e1c5bf1d569556"},
+    {"path": "usr/lib/gcam-oriole/oriole-gn1-calibrate", "phone": "oriole-gn1-calibrate", "mode": "755", "sha256": "d7b9bd6c93c8fb73a23c27397bd899cae5e7f87bc5ec5169b0da8d56779e7762"},
     {"path": "usr/lib/gcam-oriole/pdaf-service", "prebuilt": "pdaf-service", "mode": "755"},
     {"path": "usr/lib/gcam-oriole/pdaf-stubs/libEGL.so", "prebuilt": "pdaf-stubs/libEGL.so", "mode": "755"},
     {"path": "usr/lib/gcam-oriole/pdaf-stubs/libGLESv2.so", "prebuilt": "pdaf-stubs/libGLESv2.so", "mode": "755"},
     {"path": "usr/lib/gcam-oriole/pdaf-stubs/libnativewindow.so", "prebuilt": "pdaf-stubs/libnativewindow.so", "mode": "755"},
     {"path": "usr/lib/gcam-oriole/pdaf-stubs/libsync.so", "prebuilt": "pdaf-stubs/libsync.so", "mode": "755"},
-    {"path": "usr/lib/systemd/system/oriole-gn1-calibrate.service", "phone": "oriole-gn1-calibrate.service", "mode": "644", "sha256": "ae788606a83da19c1f22954f9f34b0c4b728c42620e93aa4260ccbf9f2973b31"},
+    {"path": "usr/lib/systemd/system/oriole-gn1-calibrate.service", "phone": "oriole-gn1-calibrate.service", "mode": "644", "sha256": "0370b2bba5ea55dc6fd7b0cd222e322194c63de676718d834dd70f5d837f7017"},
     {"path": "usr/lib/systemd/system/multi-user.target.wants/oriole-gn1-calibrate.service", "link": "../oriole-gn1-calibrate.service"},
-    {"path": "usr/share/libcamera/ipa/simple/imx355.yaml", "generate": "tuning", "args": ["imx355"], "mode": "644", "sha256": "97b12e996a8d84eb73544725eccb9e07a7b9080d76872139a64b3ba5e0a90d01"},
-    {"path": "usr/share/libcamera/ipa/simple/imx386.yaml", "generate": "tuning", "args": ["imx386"], "mode": "644", "sha256": "5d854601b2a602f942097bcd2b22ba4a7754e8164970b302f4fd6768713ccc4a"},
-    {"path": "usr/share/libcamera/ipa/simple/s5kgn1.yaml", "generate": "tuning", "args": ["s5kgn1"], "mode": "644", "sha256": "3a3e8085a31623091a836669bdd66ed6cd4a42681e347ea192713fae260d6e2f"}
+    {"path": "usr/share/libcamera/ipa/softisp/imx355.yaml", "generate": "tuning", "args": ["imx355"], "mode": "644", "sha256": "bf2587e497db31dc0e072678c424e9426859876b5629386caad275b412d61ac9"},
+    {"path": "usr/share/libcamera/ipa/softisp/imx386.yaml", "generate": "tuning", "args": ["imx386"], "mode": "644", "sha256": "769e54953bb9400d6391a360e3cf8b12d63e2f58ee635210cc700c1bb5330d3b"},
+    {"path": "usr/share/libcamera/ipa/softisp/s5kgn1.yaml", "generate": "tuning", "args": ["s5kgn1"], "mode": "644", "sha256": "a89654c57b32d21055a8c3788efc9b43e9420bc371ab1d553c607a20e51e318a"}
   ]
 }
