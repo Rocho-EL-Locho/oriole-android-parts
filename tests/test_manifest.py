@@ -59,7 +59,7 @@ class Manifest(unittest.TestCase):
                 if kind not in ('link', 'dir', 'links', 'prebuilt'):
                     self.assertIn('mode', e)
                     self.assertTrue(kind == 'tree' or len(e.get('sha256', '')) == 64, e)
-        self.assertEqual(len(names), 10)
+        self.assertEqual(len(names), 11)
         self.assertIn('fvsam', prebuilt)
 
 

@@ -1,6 +1,6 @@
 # oriole-android-parts
 
-Builds the ten **private** packages of the postmarketOS port for the Google Pixel 6 (`google-oriole`) from Google's
+Builds the eleven **private** packages of the postmarketOS port for the Google Pixel 6 (`google-oriole`) from Google's
 official factory image, on your own computer. These packages hold Google's firmware, libraries and tuning data, which
 may not be redistributed. This tool contains none of Google's files: it reads them from the factory image you
 download yourself, and writes ready-to-install apk packages plus a signed local repository.
@@ -11,6 +11,7 @@ download yourself, and writes ready-to-install apk packages plus a signed local 
 | `firmware-google-oriole-bt` | BCM4389C1 Bluetooth firmware |
 | `firmware-google-oriole-haptics` | CS40L25A haptics firmware |
 | `firmware-google-oriole-sensors` | sensor registry (USF) for the AoC |
+| `firmware-google-oriole-video` | firmware of the video codec (MFC), for kernel r331 and later |
 | `firmware-google-oriole-wlan` | BCM4389 Wi-Fi firmware, NVRAM and CLM |
 | `oriole-audio-android` | Android runtime with Waves MaxxAudio for [oriole-audio](https://github.com/Rocho-EL-Locho/oriole-audio), voice tuning for calls |
 | `oriole-camera-android` | gcam AE and PDAF libraries, HDRnet weights, the libcamera tuning files of the three cameras, services for [oriole-camera](https://github.com/Rocho-EL-Locho/oriole-camera), the on-phone autofocus calibration of the main camera |
@@ -99,7 +100,7 @@ Not needed: `simg2img`, `lpunpack`, `debugfs`, erofs tools, `checkpolicy`.
    repo/oriole-local-<hex>.rsa            private key (stays on your computer)
    repo/oriole-local-<hex>.rsa.pub        public key (goes to the phone)
    repo/aarch64/APKINDEX.tar.gz           signed index
-   repo/aarch64/*.apk                     the ten packages
+   repo/aarch64/*.apk                     the eleven packages
    ```
 
    The output is reproducible: the same key gives byte-identical packages (`SOURCE_DATE_EPOCH` changes the build
@@ -126,7 +127,8 @@ apk update
 apk add --simulate firmware-google-oriole-wlan@oriole-local     # check first what apk would change
 apk add firmware-google-oriole-audio@oriole-local firmware-google-oriole-bt@oriole-local \
     firmware-google-oriole-haptics@oriole-local firmware-google-oriole-sensors@oriole-local \
-    firmware-google-oriole-wlan@oriole-local oriole-audio-android@oriole-local \
+    firmware-google-oriole-video@oriole-local firmware-google-oriole-wlan@oriole-local \
+    oriole-audio-android@oriole-local \
     oriole-camera-android@oriole-local oriole-fingerprint-android@oriole-local \
     oriole-gnss-android@oriole-local oriole-modem-android@oriole-local
 ```
@@ -220,7 +222,7 @@ tests/compare-with-reference.py --out repo --reference DIR [--reference DIR ...]
 
 The second test is for maintainers who have the original packages: it compares every generated package with the
 reference package of the same name and version (paths, types, symlink targets, modes, SHA-256, metadata), verifies
-packages and index with apk-tools 2 and checks that `apk index` lists all ten packages and agrees with the
+packages and index with apk-tools 2 and checks that `apk index` lists all eleven packages and agrees with the
 generated index. Allowed differences are listed in `tests/expected-differences.json`:
 
 - `waves` (oriole-audio-android) and `libprop.so` (oriole-modem-android): built from the current English sources;

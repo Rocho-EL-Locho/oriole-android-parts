@@ -24,7 +24,7 @@ from . import apk
 from .build import BuildError, Builder, sha256
 from .factory import Factory, FactoryError
 
-VERSION = '1.1.0'
+VERSION = '1.3.0'
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MANIFEST = os.path.join(HERE, 'manifest')
 

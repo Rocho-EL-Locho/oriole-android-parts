@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0
+
+- New package `firmware-google-oriole-video`: the firmware of the video codec (`mfc/gs101-mfc.bin`, from
+  `/vendor/firmware/mfc_fw.bin`) for the driver `gs101-mfc` in linux-gs101 v7.3.9-r331 and later.
+
 ## 1.2.0
 
 - For libcamera 0.8.0 (package `libcamera` r54 from pmaports-oriole): its software ISP IPA is called `softisp`, so
