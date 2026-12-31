@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.0 (2026-12-31)
+
+- `oriole-camera-android` r3: exposure service of `oriole-camera` 1.2.0. The exposure can follow the place where you tapped in the camera
+  application; needs `libcamera` r57 and `plasma-camera` 26.08.3-r105 from pmaports-oriole, older ones work as before. The same program
+  runs on our Pixel 6, **the exposure at the tapped place is not tried there yet**.
+- New archive with the ready-built helper programs, only this service differs from the one of 1.0.0: use the new address for
+  `--prebuilt` (README).
+
 ## 1.3.0
 
 - New package `firmware-google-oriole-video`: the firmware of the video codec (`mfc/gs101-mfc.bin`, from

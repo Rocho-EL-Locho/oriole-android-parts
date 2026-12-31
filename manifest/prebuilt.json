@@ -3,7 +3,7 @@
   "sources": {
     "oriole-camera": {
       "url": "https://github.com/Rocho-EL-Locho/oriole-camera",
-      "tag": "v1.0.0"
+      "tag": "v1.2.0"
     },
     "oriole-fingerprint": {
       "url": "https://github.com/Rocho-EL-Locho/oriole-fingerprint",
@@ -27,12 +27,12 @@
     "host_clang": "23.1.5"
   },
   "archive": {
-    "url": "https://github.com/Rocho-EL-Locho/oriole-android-parts/releases/download/v1.0.0/oriole-android-parts-prebuilt-1.0.0.tar.gz",
-    "sha256": "64fa1d23e32de6428937239640e2e6191e05c211d9a04be61aa3c22a23acc404"
+    "url": "https://github.com/Rocho-EL-Locho/oriole-android-parts/releases/download/v1.4.0/oriole-android-parts-prebuilt-1.4.0.tar.gz",
+    "sha256": "8e744628bbe096df776365106f40fce56dce3d70426e4e371ffde30e9de5a15a"
   },
   "files": {
     "gcam-ae-service": {
-      "sha256": "1ba6a5230edefa56a9f3b9e9b811c3abbe09b35bd515675f85e7469bb74934ae",
+      "sha256": "8f6e1fca0c67cea0ed4081e4b62e23e1b05cb618e7644db574035f0cb828543f",
       "source": "oriole-camera src/gcam-ae-service.c"
     },
     "pdaf-service": {

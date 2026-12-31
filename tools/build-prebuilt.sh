@@ -16,6 +16,7 @@ O=${1:?usage: build-prebuilt.sh OUTDIR}
 mkdir -p "$O"; O=$(cd "$O" && pwd)
 SRC=${SRC:-$O/src}
 TAG=v1.0.0
+CAMERA_TAG=v1.2.0	# oriole-camera; all as in manifest/prebuilt.json
 GITHUB=https://github.com/Rocho-EL-Locho
 NDK=${NDK:?set NDK to the Android NDK r27c directory}
 CC=$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android30-clang
@@ -26,8 +27,9 @@ grep -q 'r27c' "$NDK/source.properties" 2>/dev/null || grep -q '27.2' "$NDK/sour
 
 mkdir -p "$SRC"
 for r in oriole-camera oriole-fingerprint oriole-gnss oriole-audio oriole-modem; do
+	tag=$TAG; [ "$r" = oriole-camera ] && tag=$CAMERA_TAG
 	if [ ! -d "$SRC/$r" ]; then
-		git clone -q --depth 1 --branch "$TAG" "$GITHUB/$r.git" "$SRC/$r"
+		git clone -q --depth 1 --branch "$tag" "$GITHUB/$r.git" "$SRC/$r"
 	fi
 	echo "$r: $(git -C "$SRC/$r" describe --tags --always 2>/dev/null || echo 'not a git checkout')"
 done

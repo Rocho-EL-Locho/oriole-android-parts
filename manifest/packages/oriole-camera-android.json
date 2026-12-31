@@ -1,7 +1,7 @@
 {
   "name": "oriole-camera-android",
   "pkgver": "1",
-  "pkgrel": 2,
+  "pkgrel": 3,
   "pkgdesc": "Google Pixel 6: gcam AE and PDAF libraries with their services for oriole-camera (stock, private)",
   "url": "https://developers.google.com/android/images",
   "arch": "aarch64",

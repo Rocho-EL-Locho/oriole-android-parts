@@ -67,10 +67,10 @@ Not needed: `simg2img`, `lpunpack`, `debugfs`, erofs tools, `checkpolicy`.
    `manifest/prebuilt.json`) by passing its URL as `--prebuilt` in step 2:
 
    ```sh
-   --prebuilt https://github.com/Rocho-EL-Locho/oriole-android-parts/releases/download/v1.0.0/oriole-android-parts-prebuilt-1.0.0.tar.gz
+   --prebuilt https://github.com/Rocho-EL-Locho/oriole-android-parts/releases/download/v1.4.0/oriole-android-parts-prebuilt-1.4.0.tar.gz
    ```
 
-   Or build them yourself from the public sources (clones the source repositories at tag `v1.0.0` from GitHub
+   Or build them yourself from the public sources (clones the source repositories from GitHub, at the tags named in `manifest/prebuilt.json`,
    into `prebuilt/src` unless `SRC` points to existing checkouts):
 
    ```sh
