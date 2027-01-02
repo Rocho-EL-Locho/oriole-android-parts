@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `oriole-gn1-calibrate --detach-ois` calibrates the main camera on kernels with the OIS driver `lc898128` (r337 and later). The
+  driver is bound to the chip there, so the boot service always stopped and a new installation had no phase-detection
+  autofocus. The option unbinds the driver until the next restart; the service itself does not use it yet (README).
+
 ## 1.4.0 (2026-12-31)
 
 - `oriole-camera-android` r3: exposure service of `oriole-camera` 1.2.0. The exposure can follow the place where you tapped in the camera

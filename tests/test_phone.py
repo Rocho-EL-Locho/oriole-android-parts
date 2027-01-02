@@ -196,8 +196,9 @@ class Command(unittest.TestCase):
         return ({k: e[k] for k in cal.LAYOUT_A}, [int(v * 4) for v in e['dcc_slope']],
                 [int(v * 4) & 0xFFFF for v in e['dcc_offset']])
 
-    def _read_phone(self, helper, bus, wait, log):
+    def _read_phone(self, helper, bus, wait, log, detach=False):
         self.reads += 1
+        self.detach = detach
         return self.values
 
     def run_main(self, *args):
@@ -233,6 +234,12 @@ class Command(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, 'markers'):
             self.run_main()
         self.assertEqual(self.reads, 1)
+
+    def test_detach_only_on_request(self):
+        self.assertEqual(self.run_main(), 0)
+        self.assertFalse(self.detach)
+        self.assertEqual(self.run_main('--force', '--detach-ois'), 0)
+        self.assertTrue(self.detach)
 
     def test_values_only(self):
         with mock.patch('sys.stdout') as out:
@@ -292,6 +299,77 @@ class PhoneRead(unittest.TestCase):
         self.assertEqual(bus.calls, 3)
         self.assertTrue(bus.closed)
         self.assertTrue(FakeKeeper.instances[0].stopped)
+
+    def ois_client(self, d, driver, status='suspended'):
+        """Fake sysfs: I2C client 0-0024 bound to a driver; writing to 'unbind' does not remove the link by itself"""
+        client, drv = os.path.join(d, 'devices', '0-0024'), os.path.join(d, 'drivers', driver)
+        os.makedirs(os.path.join(client, 'power'))
+        os.makedirs(drv)
+        with open(os.path.join(client, 'power', 'runtime_status'), 'w') as f:
+            f.write(status + '\n')
+        open(os.path.join(drv, 'unbind'), 'w').close()
+        os.symlink(drv, os.path.join(client, 'driver'))
+        p = mock.patch.object(cal, 'I2C_DEVICES', os.path.join(d, 'devices'))
+        p.start()
+        self.addCleanup(p.stop)
+        return client, os.path.join(drv, 'unbind')
+
+    def refused(self, text, detach):
+        bus = FakeBus(fail_at=1)
+        with mock.patch.object(cal, 'holders', lambda nodes: []), \
+                mock.patch.object(cal, 'I2cBus', lambda dev: bus):
+            with self.assertRaisesRegex(SystemExit, text):
+                cal.read_phone(b'', None, 0, lambda m: None, detach)
+        self.assertEqual(bus.calls, 0, 'the chip must not be touched')
+        self.assertEqual(FakeKeeper.instances, [])
+
+    def test_ois_driver_bound(self):
+        with tempfile.TemporaryDirectory() as d:
+            _, unbind = self.ois_client(d, 'lc898128')
+            self.refused('--detach-ois', False)
+            self.assertEqual(os.path.getsize(unbind), 0)
+
+    def test_other_driver_is_never_detached(self):
+        with tempfile.TemporaryDirectory() as d:
+            _, unbind = self.ois_client(d, 'other')
+            self.refused('driver other is bound', True)
+            self.assertEqual(os.path.getsize(unbind), 0)
+
+    def test_busy_ois_is_not_detached(self):
+        with tempfile.TemporaryDirectory() as d:
+            _, unbind = self.ois_client(d, 'lc898128', 'active')
+            with mock.patch.object(cal, 'IDLE_WAIT', 0):
+                self.refused('does not switch off', True)
+            self.assertEqual(os.path.getsize(unbind), 0)
+
+    def test_detach_checks_that_the_driver_is_gone(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.ois_client(d, 'lc898128')
+            self.refused('still bound', True)
+
+    def test_detach_then_read(self):
+        with tempfile.TemporaryDirectory() as d:
+            client, unbind = self.ois_client(d, 'lc898128')
+            real = cal.bound_driver
+            seen = []
+
+            def bound(c):       # the kernel removes the link once the name was written to 'unbind'
+                if os.path.getsize(unbind):
+                    return None
+                seen.append(c)
+                return real(c)
+
+            bus = FakeBus(fail_at=3)
+            with mock.patch.object(cal, 'holders', lambda nodes: []), \
+                    mock.patch.object(cal, 'bound_driver', bound), \
+                    mock.patch.object(cal.os.path, 'exists', lambda p: True), \
+                    mock.patch.object(cal, 'I2cBus', lambda dev: bus):
+                with self.assertRaisesRegex(SystemExit, 'I2C error'):      # so the read itself was reached
+                    cal.read_phone(b'', None, 0, lambda m: None, True)
+            with open(unbind) as f:
+                self.assertEqual(f.read(), '0-0024')
+            self.assertEqual(seen, [client])
+            self.assertEqual(bus.calls, 3)
 
 
 if __name__ == '__main__':
