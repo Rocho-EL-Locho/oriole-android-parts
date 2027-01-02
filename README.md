@@ -183,7 +183,8 @@ contrast autofocus only.
 standard library only). It reads the calibration **read-only**, with the same sequence as Google's camera HAL:
 
 1. find the AK7377 lens sub-device and the I2C bus it sits on (the LC898128 is at address 0x24 on the same bus);
-   refuse if the camera, the lens or the bus is open in another process, or a kernel driver is bound to 0x24;
+   refuse if the camera, the lens or the bus is open in another process, or a kernel driver is bound to 0x24
+   (`--detach-ois` detaches the OIS driver first, see below);
 2. keep the camera supplies on by setting the AK7377 focus control every 0.5 s;
 3. check the chip version, load Google's 1725-byte helper program (`lc898128-af-helper.bin`, cut from
    `liblyric_hwl.so`, checked by SHA-256) into the chip's program memory, check its checksum, let it load the user
@@ -206,9 +207,22 @@ standard library only). It reads the calibration **read-only**, with the same se
 /usr/lib/gcam-oriole/oriole-gn1-calibrate --input IN.yaml --output /tmp/calibrated.yaml
 ```
 
+**With kernel r337 and later** the OIS driver `lc898128` is bound to the chip, so the service stops with `the kernel driver
+lc898128 is bound to 0-0024, not touching the chip` and the main camera stays uncalibrated. Until the service can handle
+this itself, calibrate once by hand: close the camera app, keep the screen on, and run
+
+```sh
+systemctl --user mask --runtime --now wireplumber.service                   # as your user; sound is off until the restart
+sudo /usr/lib/gcam-oriole/oriole-gn1-calibrate --detach-ois
+sudo reboot
+```
+
+`--detach-ois` unbinds only this driver, only when the OIS is switched off and nobody has a camera device open. The driver
+comes back at the restart. **Do not use the camera before that**, also if the program stopped with an error.
+
 Options: `--input PATH` (tuning file with the markers), `--output PATH`, `--force` (overwrite an existing output; by
 default the program refuses before touching the chip), `--helper PATH`, `--bus /dev/i2c-N` (instead of the bus of
-the AK7377), `--wait SECONDS` (wait for the AK7377 to appear, used by the service).
+the AK7377), `--wait SECONDS` (wait for the AK7377 to appear, used by the service), `--detach-ois` (see above).
 
 **Undo:** delete `/etc/libcamera/ipa/softisp/s5kgn1.yaml`. The packaged file is never changed; the service then
 calibrates again at the next boot unless it is masked.

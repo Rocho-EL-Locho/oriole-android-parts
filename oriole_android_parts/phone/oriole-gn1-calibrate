@@ -26,6 +26,8 @@ Usage (as root, camera idle):
   oriole-gn1-calibrate                       read and write /etc/libcamera/ipa/softisp/s5kgn1.yaml
   oriole-gn1-calibrate --values-only         only print the values as JSON, change nothing
   oriole-gn1-calibrate --input IN --output OUT [--force]
+  oriole-gn1-calibrate --detach-ois          detach the OIS driver of the kernel first (r337 and later); restart the
+                                             phone afterwards, before using the camera
 
 libcamera prefers /etc/libcamera/ipa over /usr/share/libcamera/ipa; delete the output file to undo.
 """
@@ -331,6 +333,9 @@ def write_atomic(path, text):
 # ---- devices ---------------------------------------------------------------------------------------------------------
 
 V4L = '/sys/class/video4linux'
+I2C_DEVICES = '/sys/bus/i2c/devices'
+OIS_DRIVER = 'lc898128'                 # drivers/media/i2c/lc898128.c, in the kernel since r337
+IDLE_WAIT = 15                          # s to wait until the OIS is switched off
 VIDIOC_S_CTRL = 0xC008561C              # _IOWR('V', 28, struct v4l2_control)
 V4L2_CID_FOCUS_ABSOLUTE = 0x009A090A    # V4L2_CID_CAMERA_CLASS_BASE + 10
 KEEP_PERIOD = 0.5                       # s; the AK7377 driver switches off 2 s after the last request
@@ -437,17 +442,52 @@ def find_devices(bus, wait):
         time.sleep(0.5)
 
 
-def read_phone(helper, bus, wait, log):
+def bound_driver(client):
+    """Name of the kernel driver bound to an I2C client (sysfs path), or None"""
+    try:
+        return os.path.basename(os.readlink(os.path.join(client, 'driver')))
+    except OSError:
+        return None
+
+
+def detach_ois(client, log):
+    """Unbind the OIS driver of the kernel, which keeps the LC898128 for itself. It stays detached until the restart."""
+    end = time.monotonic() + IDLE_WAIT
+    while _read(os.path.join(client, 'power', 'runtime_status')).strip() != b'suspended':
+        if time.monotonic() >= end:
+            raise SystemExit(f'{client}: the OIS does not switch off, not detaching its driver')
+        time.sleep(0.5)
+    try:
+        with open(os.path.join(client, 'driver', 'unbind'), 'w') as f:
+            f.write(os.path.basename(client))
+    except OSError as e:
+        raise SystemExit(f'{client}: cannot detach the OIS driver ({e})')
+    if bound_driver(client):
+        raise SystemExit(f'{client}: the OIS driver is still bound')
+    log('OIS driver detached: RESTART THE PHONE before using the camera, also if this program stops with an error')
+
+
+def read_phone(helper, bus, wait, log, detach=False):
     lens, dev = find_devices(bus, wait)
     sensor, _ = find_subdev('samsung,s5kgn1', 's5kgn1')
     nodes = [lens, dev] + ([sensor] if sensor else []) + sorted(glob.glob('/dev/video[0-9]*'))
+    if detach:      # the media graph changes: nobody may have any part of it open
+        nodes += sorted(glob.glob('/dev/media[0-9]*') + glob.glob('/dev/v4l-subdev[0-9]*'))
     busy = holders(nodes)
     if busy:
         raise SystemExit('the camera is in use, close these first: ' +
                          ', '.join(f'{name} (pid {pid}, {node})' for pid, name, node in busy))
     m = re.fullmatch(r'/dev/i2c-(\d+)', os.path.realpath(dev))
-    if m and os.path.exists(f'/sys/bus/i2c/devices/{m.group(1)}-{ADDR:04x}/driver'):
-        raise SystemExit(f'a kernel driver is bound to {m.group(1)}-{ADDR:04x}, not touching the chip')
+    client = os.path.join(I2C_DEVICES, f'{m.group(1)}-{ADDR:04x}') if m else None
+    driver = bound_driver(client) if client else None
+    if driver == OIS_DRIVER and detach:
+        detach_ois(client, log)
+        if not os.path.exists(lens):
+            raise SystemExit(f'{lens} disappeared with the OIS driver')
+    elif driver:
+        hint = ' (--detach-ois detaches it until the next restart)' if driver == OIS_DRIVER else ''
+        raise SystemExit(f'the kernel driver {driver} is bound to {os.path.basename(client)}, '
+                         f'not touching the chip{hint}')
     log(f'lens {lens}, LC898128 on {dev} at 0x{ADDR:02x}')
 
     try:
@@ -486,6 +526,8 @@ def main(argv=None):
     p.add_argument('--force', action='store_true', help='overwrite an existing output file')
     p.add_argument('--wait', type=float, default=0, metavar='SECONDS',
                    help='wait this long for the AK7377 and its I2C bus to appear (for the boot service)')
+    p.add_argument('--detach-ois', action='store_true',
+                   help='detach the OIS driver of the kernel first; restart the phone afterwards')
     o = p.parse_args(argv)
 
     def log(msg):
@@ -502,7 +544,7 @@ def main(argv=None):
             raise SystemExit(f'{o.input}: calibration markers not found (already calibrated?)')
     helper = check_helper(o.helper)
 
-    values = read_phone(helper, o.bus, o.wait, log)
+    values = read_phone(helper, o.bus, o.wait, log, o.detach_ois)
     if o.values_only:
         print(json.dumps(values, indent=1))
         return 0
